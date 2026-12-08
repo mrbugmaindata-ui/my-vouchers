@@ -1,536 +1,518 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Voucher</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voucher Codes</title>
 <style>
-/* Layout: full-screen centered, single-code display — red theme */
-:root {
-  --bg: #1c0005;
-  --fg: #ffffff;
-  --dim: rgba(255,255,255,0.88);
-  --muted: rgba(239, 68, 68, 0.2);
-  --accent: #ef4444;
-  --accent-bright: #ff1744;
-  --surface: rgba(45, 4, 12, 0.85);
-  --border: rgba(255, 59, 92, 0.45);
-  color-scheme: dark;
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(28px, env(safe-area-inset-bottom, 0px)) 14px;
+    overflow-x: hidden;
+  }
 
-body {
-  background: url('https://litter.catbox.moe/puseyy6e0wbnefru.jpeg') no-repeat center center fixed;
-  background-size: cover;
-  color: var(--fg);
-  font-family: 'Inter', sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-top: clamp(2.25rem, 8vh, 4.5rem);
-  padding-bottom: 3rem;
-  position: relative;
-}
+  .app-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
-/* ── Main view ── */
-.main {
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.25rem;
-  text-align: center;
-  position: relative;
-  z-index: 1;
-}
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #e5e7eb;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+  }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: default;
-  user-select: none;
-  -webkit-user-select: none;
-}
+  .top-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #000000;
+  }
 
-.header-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ff6b81;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 23, 68, 0.7);
-}
+  .top-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: #000000;
+  }
 
-.header-title {
-  font-size: 18px;
-  font-weight: 500;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
-}
+  .btn-sq {
+    background: #d1d5db;
+    color: #000000;
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sq:active { background: #9ca3af; }
 
-/* ── Code display ── */
-.code-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.15rem;
-  width: 100%;
-}
+  .add-box {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    background: #f3f4f6;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 8px;
+  }
 
-.code-display {
-  font-family: 'Space Mono', monospace;
-  font-size: clamp(30px, 9vw, 52px);
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 0.1em;
-  line-height: 1;
-  word-break: break-all;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 16px rgba(255, 23, 68, 0.45);
-}
+  .code-textarea {
+    flex: 1;
+    min-height: 42px;
+    max-height: 120px;
+    resize: vertical;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
 
-.code-display.empty {
-  font-size: clamp(18px, 5vw, 26px);
-  color: #ffffff;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-}
+  .btn-add {
+    background: #d1d5db;
+    color: #000000;
+    border: 1px solid #6b7280;
+    border-radius: 4px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-add:active { background: #9ca3af; }
 
-.code-counter {
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffffff;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-}
+  .code-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
 
-/* ── Buttons ── */
-.btn-used {
-  background: linear-gradient(135deg, #dc2626, #ff1744);
-  color: #fff;
-  border: none;
-  border-radius: 14px;
-  font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  padding: 18px 56px;
-  cursor: pointer;
-  transition: opacity 0.15s, transform 0.1s;
-  letter-spacing: -0.01em;
-  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.45), 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-.btn-used:active { opacity: 0.75; transform: scale(0.97); }
-.btn-used:disabled { opacity: 0.25; cursor: default; transform: none; }
+  .code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #e5e7eb;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
 
-/* ── Admin panel ── */
-.admin {
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  position: relative;
-  z-index: 1;
-}
+  .code-side {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
 
-.admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+  .sq-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    border-radius: 2px;
+  }
 
-.admin-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-}
+  .code-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transition: filter 0.15s ease;
+  }
 
-.btn-back {
-  background: rgba(35, 4, 10, 0.75);
-  border: 1px solid var(--border);
-  color: #ffffff;
-  border-radius: 8px;
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 14px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-.btn-back:hover { color: var(--fg); border-color: rgba(255, 107, 129, 0.75); }
+  .code-value.blurred {
+    filter: blur(6px);
+    user-select: none;
+    -webkit-user-select: none;
+  }
 
-/* Stats */
-.stats-row {
-  display: flex;
-  gap: 0.75rem;
-}
+  .buttons-side {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 
-.stat {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 10px;
-  text-align: center;
-  backdrop-filter: blur(6px);
-}
+  .act-btn {
+    background: #f9fafb;
+    color: #000000;
+    border: 1px solid #6b7280;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .act-btn:active { background: #9ca3af; }
 
-.stat-num {
-  font-family: 'Space Mono', monospace;
-  font-size: 26px;
-  font-weight: 700;
-  color: #ff6b81;
-  text-shadow: 0 0 12px rgba(255, 23, 68, 0.65);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
+  .empty-msg {
+    background: #f3f4f6;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #000000;
+  }
 
-.stat-label {
-  font-size: 10px;
-  color: #ffffff;
-  margin-top: 5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+  /* Used Codes Panel (opens on swipe left-to-right or button) */
+  .used-panel {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    color: #000000;
+    z-index: 40;
+    overflow-y: auto;
+    padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(28px, env(safe-area-inset-bottom, 0px)) 14px;
+  }
 
-/* Add code */
-.section-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #ffffff;
-  margin-bottom: 0.6rem;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-}
+  .used-panel[hidden] { display: none; }
 
-.add-row {
-  display: flex;
-  gap: 0.5rem;
-}
+  .used-item {
+    background: #e5e7eb;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 
-.code-input {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: #ffffff;
-  font-family: 'Space Mono', monospace;
-  font-size: 14px;
-  padding: 12px 14px;
-  outline: none;
-  transition: border-color 0.15s;
-  letter-spacing: 0.06em;
-  min-width: 0;
-  backdrop-filter: blur(6px);
-}
-.code-input::placeholder { color: rgba(255, 255, 255, 0.72); }
-.code-input:focus { border-color: #ff6b81; }
+  .used-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
 
-.btn-add {
-  background: linear-gradient(135deg, #dc2626, #ff1744);
-  border: none;
-  color: #fff;
-  border-radius: 10px;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 12px 20px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 0.15s;
-}
-.btn-add:hover { opacity: 0.85; }
+  .used-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 0.08em;
+  }
 
-/* Code list */
-.code-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  max-height: 320px;
-  overflow-y: auto;
-}
+  .used-tag {
+    background: #d1d5db;
+    border: 1px solid #6b7280;
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #000000;
+  }
 
-.code-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 14px;
-  backdrop-filter: blur(6px);
-}
+  .used-time {
+    font-size: 12px;
+    font-weight: 600;
+    color: #000000;
+  }
 
-.code-item.used { opacity: 0.78; }
-
-.code-item-code {
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  color: #ffffff;
-  letter-spacing: 0.06em;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.code-item-meta {
-  font-size: 11px;
-  color: #ffffff;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.code-item-meta.used-date {
-  color: #ffd6dc;
-  font-weight: 600;
-  background: rgba(255, 23, 68, 0.25);
-  border: 1px solid rgba(255, 59, 92, 0.7);
-  border-radius: 999px;
-  padding: 2px 8px;
-  text-shadow: 0 0 10px rgba(255, 23, 68, 0.95);
-  box-shadow: 0 0 12px rgba(255, 23, 68, 0.35), inset 0 0 8px rgba(255, 23, 68, 0.25);
-}
-
-.btn-delete {
-  background: none;
-  border: none;
-  color: #ffffff;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0 2px;
-  line-height: 1;
-  transition: color 0.15s;
-  flex-shrink: 0;
-}
-.btn-delete:hover { color: #ff6b81; }
-
-.empty-list {
-  text-align: center;
-  color: #ffffff;
-  font-size: 14px;
-  padding: 2.5rem 0;
-}
-
-/* Toast */
-.toast {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
-  left: 50%;
-  transform: translateX(-50%) translateY(70px);
-  background: rgba(45, 4, 12, 0.95);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 10px 22px;
-  border-radius: 100px;
-  border: 1px solid var(--border);
-  box-shadow: 0 0 14px rgba(255, 23, 68, 0.35);
-  transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s;
-  opacity: 0;
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: 99;
-}
-.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-[hidden] { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e5e7eb;
+    color: #000000;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
 </style>
+</head>
+<body>
 
-<!-- Main view: customer-facing -->
-<div id="main-view" class="main">
-  <div class="header" id="header-tap">
-    <span class="header-label">WiFi Voucher</span>
-    <span class="header-title">Current Code</span>
+<div class="app-wrap" id="main-screen">
+  <div class="top-bar">
+    <div>
+      <div class="top-title">Voucher Codes</div>
+      <div class="top-meta" id="available-count">Available: 0 — Swipe → for Used</div>
+    </div>
+    <button class="btn-sq" id="btn-open-used" type="button">Used List →</button>
   </div>
 
-  <div class="code-wrap">
-    <div class="code-display empty" id="code-display">No codes</div>
-    <div class="code-counter" id="code-counter"></div>
+  <div class="add-box">
+    <textarea class="code-textarea" id="code-input" rows="2"
+      placeholder="Paste codes (8 chars, 1 or 0, no I or O)&#10;CODE1&#10;CODE2"
+      autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn-add" id="btn-add" type="button">Add</button>
   </div>
 
-  <button class="btn-used" id="btn-mark-used" disabled>Mark as Used</button>
+  <div class="code-list" id="code-list"></div>
 </div>
 
-<!-- Admin view: hidden, tap header 5× to open -->
-<div id="admin-view" class="admin" hidden>
-  <div class="admin-header">
-    <span class="admin-title">Admin</span>
-    <button class="btn-back" id="btn-back">← Back</button>
-  </div>
-
-  <div class="stats-row">
-    <div class="stat">
-      <div class="stat-num" id="stat-remaining">0</div>
-      <div class="stat-label">Remaining</div>
+<div class="used-panel" id="used-panel" hidden>
+  <div class="app-wrap">
+    <div class="top-bar">
+      <div>
+        <div class="top-title">Used Codes</div>
+        <div class="top-meta" id="used-count">Total Used: 0</div>
+      </div>
+      <button class="btn-sq" id="btn-close-used" type="button">← Back</button>
     </div>
-    <div class="stat">
-      <div class="stat-num" id="stat-used">0</div>
-      <div class="stat-label">Used</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num" id="stat-total">0</div>
-      <div class="stat-label">Total</div>
-    </div>
-  </div>
-
-  <div>
-    <div class="section-label">Add Code</div>
-    <div class="add-row">
-      <input class="code-input" id="code-input" placeholder="e.g. 2JE93L2Y"
-        maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      <button class="btn-add" id="btn-add">Add</button>
-    </div>
-  </div>
-
-  <div>
-    <div class="section-label">All Codes</div>
-    <div class="code-list" id="code-list"></div>
+    <div class="code-list" id="used-list"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY = 'fn_vouchers_v1';
-let tapCount = 0, tapTimer = null;
+const STORAGE_KEY = 'fn_vouchers_v1';
+const revealedMap = {};
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || { codes: [] }; }
-  catch { return { codes: [] }; }
+function loadStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && Array.isArray(raw.codes)) {
+      // Keep all existing codes and remove any broken-only state cleanly
+      return {
+        codes: raw.codes.map(item => ({
+          code: String(item.code || '').toUpperCase(),
+          used: Boolean(item.used || item.borrowed),
+          borrowed: Boolean(item.borrowed),
+          addedAt: item.addedAt || Date.now(),
+          usedAt: item.usedAt || item.borrowedAt || null
+        }))
+      };
+    }
+  } catch {}
+  return { codes: [] };
 }
-function save(d) {
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+
+function saveStore(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {}
 }
 
 function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-function fmt(ts) {
-  if (!ts) return '';
-  const d = new Date(ts);
-  return d.toLocaleDateString([], {month:'short',day:'numeric'}) + ' ' +
-         d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+// Enforce 8 chars, letters + numbers, no I or O, only 1 or 0
+function sanitizeStrictCode(raw) {
+  const cleaned = String(raw || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  if (cleaned.includes('I') || cleaned.includes('O')) return null;
+  if (cleaned.length !== 8) return null;
+  if (!/[A-Z]/.test(cleaned) || !/[0-9]/.test(cleaned)) return null;
+  return cleaned;
 }
 
-function renderMain() {
-  const { codes } = load();
-  const remaining = codes.filter(c => !c.used);
-  const current = remaining[0] || null;
-  const display = document.getElementById('code-display');
-  const counter = document.getElementById('code-counter');
-  const btn = document.getElementById('btn-mark-used');
+function formatExactDateTime(ts) {
+  const d = new Date(ts || Date.now());
+  const datePart = d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit'
+  });
+  const timePart = d.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+  return `${datePart} — ${timePart}`;
+}
 
-  if (current) {
-    display.textContent = current.code;
-    display.classList.remove('empty');
-    counter.textContent = remaining.length + (remaining.length === 1 ? ' code' : ' codes') + ' remaining';
-    btn.disabled = false;
+function renderAll() {
+  const store = loadStore();
+  const available = store.codes.filter(c => !c.used);
+  const used = store.codes
+    .filter(c => c.used)
+    .sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0));
+
+  document.getElementById('available-count').textContent =
+    `Available: ${available.length} — Swipe → for Used (${used.length})`;
+  document.getElementById('used-count').textContent = `Total Used: ${used.length}`;
+
+  const listEl = document.getElementById('code-list');
+  if (!available.length) {
+    listEl.innerHTML = '<div class="empty-msg">No available codes listed</div>';
   } else {
-    display.textContent = 'No codes left';
-    display.classList.add('empty');
-    counter.textContent = '';
-    btn.disabled = true;
+    listEl.innerHTML = available.map(item => {
+      const isRevealed = Boolean(revealedMap[item.code]);
+      return `
+        <div class="code-row" data-code="${item.code}">
+          <div class="code-side">
+            <span class="sq-check" aria-hidden="true"></span>
+            <span class="code-value ${isRevealed ? '' : 'blurred'}">${item.code}</span>
+          </div>
+          <div class="buttons-side">
+            <button class="act-btn" data-action="buy" data-code="${item.code}" type="button">[buy]</button>
+            <button class="act-btn" data-action="eye" data-code="${item.code}" type="button">[eye]</button>
+            <button class="act-btn" data-action="delete" data-code="${item.code}" type="button">[delete]</button>
+            <button class="act-btn" data-action="borrow" data-code="${item.code}" type="button">[borrow]</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const usedEl = document.getElementById('used-list');
+  if (!used.length) {
+    usedEl.innerHTML = '<div class="empty-msg">No used codes yet</div>';
+  } else {
+    usedEl.innerHTML = used.map(item => `
+      <div class="used-item">
+        <div class="used-top">
+          <span class="used-code">${item.code}</span>
+          <span class="used-tag">${item.borrowed ? 'BORROWED' : 'BOUGHT'}</span>
+        </div>
+        <div class="used-time">${formatExactDateTime(item.usedAt)}</div>
+      </div>
+    `).join('');
   }
 }
 
-function renderAdmin() {
-  const { codes } = load();
-  const used = codes.filter(c => c.used).length;
-  const rem = codes.filter(c => !c.used).length;
-  document.getElementById('stat-remaining').textContent = rem;
-  document.getElementById('stat-used').textContent = used;
-  document.getElementById('stat-total').textContent = codes.length;
+document.getElementById('btn-add').addEventListener('click', () => {
+  const input = document.getElementById('code-input');
+  const pieces = input.value.split(/[\s,;|]+/).map(s => s.trim()).filter(Boolean);
+  if (!pieces.length) return;
 
-  const list = document.getElementById('code-list');
-  if (!codes.length) {
-    list.innerHTML = '<div class="empty-list">No codes yet — add one above</div>';
+  const store = loadStore();
+  let added = 0;
+  let skipped = 0;
+
+  for (const part of pieces) {
+    const valid = sanitizeStrictCode(part);
+    if (!valid) {
+      skipped++;
+      continue;
+    }
+    if (store.codes.some(c => c.code === valid)) {
+      skipped++;
+      continue;
+    }
+    store.codes.push({
+      code: valid,
+      used: false,
+      borrowed: false,
+      addedAt: Date.now(),
+      usedAt: null
+    });
+    added++;
+  }
+
+  saveStore(store);
+  input.value = '';
+  renderAll();
+  showToast(skipped ? `Added ${added} (${skipped} skipped)` : `Added ${added}`);
+});
+
+document.getElementById('code-list').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const targetCode = btn.dataset.code;
+  const store = loadStore();
+  const idx = store.codes.findIndex(c => c.code === targetCode && !c.used);
+  if (idx === -1) return;
+
+  if (action === 'eye') {
+    revealedMap[targetCode] = !revealedMap[targetCode];
+    renderAll();
     return;
   }
-  list.innerHTML = codes.map((c, i) => `
-    <div class="code-item${c.used ? ' used' : ''}">
-      <span class="code-item-code">${c.code}</span>
-      <span class="code-item-meta${c.used ? ' used-date' : ''}">${c.used ? fmt(c.usedAt) : 'Available'}</span>
-      <button class="btn-delete" data-i="${i}" title="Delete">×</button>
-    </div>`).join('');
 
-  list.querySelectorAll('.btn-delete').forEach(b => {
-    b.addEventListener('click', () => {
-      const d = load();
-      d.codes.splice(+b.dataset.i, 1);
-      save(d); renderAdmin(); renderMain();
-    });
-  });
-}
+  if (action === 'delete') {
+    store.codes.splice(idx, 1);
+    delete revealedMap[targetCode];
+    saveStore(store);
+    renderAll();
+    showToast('Deleted');
+    return;
+  }
 
-function showAdmin() {
-  document.getElementById('main-view').hidden = true;
-  document.getElementById('admin-view').hidden = false;
-  renderAdmin();
-}
-function showMain() {
-  document.getElementById('main-view').hidden = false;
-  document.getElementById('admin-view').hidden = true;
-  renderMain();
-}
-
-// Tap header 5× to open admin
-document.getElementById('header-tap').addEventListener('click', () => {
-  clearTimeout(tapTimer);
-  tapCount++;
-  if (tapCount >= 5) { tapCount = 0; showAdmin(); return; }
-  tapTimer = setTimeout(() => tapCount = 0, 1500);
+  if (action === 'buy' || action === 'borrow') {
+    store.codes[idx].used = true;
+    store.codes[idx].borrowed = action === 'borrow';
+    store.codes[idx].usedAt = Date.now();
+    delete revealedMap[targetCode];
+    saveStore(store);
+    renderAll();
+    showToast(action === 'borrow' ? 'Marked borrowed' : 'Marked bought');
+  }
 });
 
-// Mark as used
-document.getElementById('btn-mark-used').addEventListener('click', () => {
-  const d = load();
-  const idx = d.codes.findIndex(c => !c.used);
-  if (idx === -1) return;
-  d.codes[idx].used = true;
-  d.codes[idx].usedAt = Date.now();
-  save(d);
-  showToast('NEXT-->');
-  renderMain();
+const usedPanel = document.getElementById('used-panel');
+document.getElementById('btn-open-used').addEventListener('click', () => {
+  usedPanel.hidden = false;
+  renderAll();
+});
+document.getElementById('btn-close-used').addEventListener('click', () => {
+  usedPanel.hidden = true;
 });
 
-// Back
-document.getElementById('btn-back').addEventListener('click', showMain);
+// Swipe left-to-right to open Used panel; swipe right-to-left inside Used panel to close
+let touchStartX = null;
+let touchStartY = null;
 
-// Add code
-function addCode() {
-  const inp = document.getElementById('code-input');
-  const code = inp.value.trim().toUpperCase();
-  if (!code) return;
-  const d = load();
-  if (d.codes.length >= 100) { showToast('Max 100 codes'); return; }
-  if (d.codes.find(c => c.code === code)) { showToast('Already exists'); return; }
-  d.codes.push({ code, used: false, addedAt: Date.now(), usedAt: null });
-  save(d); inp.value = '';
-  renderAdmin(); renderMain();
-}
-document.getElementById('btn-add').addEventListener('click', addCode);
-document.getElementById('code-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addCode();
-});
+document.addEventListener('touchstart', e => {
+  if (!e.touches || !e.touches.length) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
 
-renderMain();
+document.addEventListener('touchend', e => {
+  if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  touchStartX = null;
+  touchStartY = null;
+
+  if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+  if (dx > 0 && usedPanel.hidden) {
+    usedPanel.hidden = false;
+    renderAll();
+  } else if (dx < 0 && !usedPanel.hidden) {
+    usedPanel.hidden = true;
+  }
+}, { passive: true });
+
+renderAll();
 </script>
+</body>
+</html>
 
-</body></html>
