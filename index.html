@@ -1,829 +1,1324 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VAULT SYS</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap">
-<style>
-:root {
-  --bg: #070510;
-  --card-bg: rgba(16, 12, 30, 0.92);
-  --pill-bg: rgba(24, 18, 44, 0.95);
-  --border: #2a1d4a;
-  --border-hi: #7c3aed;
-  --accent: #9333ea;
-  --glow: #c026d3;
-  --btn-blue: #3b82f6;
-  --btn-purple: #7c3aed;
-  --text: #e2d9f3;
-  --text-dim: #7c69a3;
-  --code: #f0abfc;
-  --code-dim: #c084fc;
-  --danger: #f43f5e;
-  --warn: #f59e0b;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Voucher Codes</title>
+    <style>
+        /* Pure white & light-grey aesthetic (#FFFFFF base, #F1F2F4 cards, #E5E7EB borders) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            background-color: #FFFFFF;
+            color: #111111;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.35;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Space Mono', ui-monospace, monospace;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+        .app-wrap {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding:
+                max(12px, env(safe-area-inset-top, 0px))
+                max(10px, env(safe-area-inset-right, 0px))
+                max(36px, env(safe-area-inset-bottom, 0px))
+                max(10px, env(safe-area-inset-left, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-#bg-canvas {
-  position: fixed; inset: 0; z-index: 0;
-  pointer-events: none;
-}
+        /* Standard #F1F2F4 Card */
+        .card {
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 12px 13px;
+        }
 
-#scanlines {
-  position: fixed; inset: 0; z-index: 1;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent, transparent 2px,
-    rgba(0,0,0,0.11) 2px, rgba(0,0,0,0.11) 4px
-  );
-  animation: scan 10s linear infinite;
-}
-@keyframes scan {
-  from { background-position: 0 0; }
-  to   { background-position: 0 160px; }
-}
+        .header-card {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
-#vignette {
-  position: fixed; inset: 0; z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.72) 100%);
-}
+        .sub-header-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 15px;
+        }
 
-.app-wrap {
-  position: relative; z-index: 10;
-  max-width: 680px; margin: 0 auto;
-  padding:
-    max(14px, env(safe-area-inset-top, 0px))
-    max(14px, env(safe-area-inset-right, 0px))
-    max(32px, env(safe-area-inset-bottom, 0px))
-    max(14px, env(safe-area-inset-left, 0px));
-  display: flex; flex-direction: column; gap: 12px;
-}
+        .header-left {
+            min-width: 0;
+            flex: 1;
+        }
 
-/* Header Card */
-.top-bar {
-  display: flex; align-items: center;
-  justify-content: space-between; gap: 10px;
-  padding: 14px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-  flex-wrap: wrap;
-}
+        .header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111111;
+            letter-spacing: -0.01em;
+        }
 
-.top-title {
-  font-size: 18px; font-weight: 700;
-  color: var(--code); letter-spacing: 0.14em;
-  text-shadow: 0 0 12px rgba(192, 38, 211, 0.7);
-  animation: glitch 8s infinite;
-}
-@keyframes glitch {
-  0%,87%,100% {
-    transform: none; clip-path: none;
-    text-shadow: 0 0 10px var(--glow), 0 0 24px rgba(192,38,211,0.5);
-    color: var(--code);
-  }
-  88% {
-    transform: translateX(-3px) skewX(-6deg);
-    clip-path: inset(8% 0 72% 0);
-    text-shadow: 3px 0 #ff00ff, -3px 0 #00ffff;
-    color: #fff;
-  }
-  89% {
-    transform: translateX(3px);
-    clip-path: inset(58% 0 8% 0);
-    text-shadow: -3px 0 #ff00ff, 3px 0 #00ffff;
-  }
-  90% { transform: none; clip-path: none; color: var(--code); }
-  91% {
-    transform: translateX(-2px);
-    clip-path: inset(35% 0 45% 0);
-    text-shadow: 2px 0 #ff00ff;
-  }
-  92% { transform: none; clip-path: none;
-    text-shadow: 0 0 10px var(--glow), 0 0 24px rgba(192,38,211,0.5);
-  }
-}
+        .header-sub {
+            font-size: 12px;
+            font-weight: 500;
+            color: #374151;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
 
-.top-sub {
-  font-size: 10px; color: var(--text-dim);
-  letter-spacing: 0.08em; margin-top: 2px;
-}
+        /* Top-right navigation buttons: [Claimed] [Borrowed] [Deleted] & [← Back] */
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            padding-top: 2px;
+            flex-wrap: wrap;
+        }
 
-.top-meta {
-  font-size: 11px; color: #a78bfa;
-  letter-spacing: 0.04em; margin-top: 6px;
-}
+        .btn {
+            background-color: #E5E7EB;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 9px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            transition: background-color 0.1s ease, transform 0.06s ease;
+        }
 
-.top-nav {
-  display: flex; gap: 6px;
-  flex-wrap: wrap; align-items: center;
-}
+        .btn:hover {
+            background-color: #DFE2E7;
+        }
 
-.nav-btn {
-  background: var(--pill-bg); color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 12px;
-  font-family: inherit; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; cursor: pointer;
-  transition: all .15s ease;
-}
-.nav-btn:hover, .nav-btn:active {
-  color: #fff; border-color: var(--border-hi);
-  background: rgba(124, 58, 237, 0.25);
-  box-shadow: 0 0 12px rgba(124, 58, 237, 0.35);
-}
+        .btn:active {
+            transform: scale(0.97);
+            background-color: #D6DAE1;
+        }
 
-/* Input Card */
-.add-box {
-  display: flex; gap: 8px; align-items: stretch;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 10px 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.35);
-}
+        .btn-back {
+            padding: 6px 11px;
+            font-size: 12.5px;
+        }
 
-.add-prompt {
-  color: var(--accent); font-size: 14px; font-weight: 700;
-  align-self: center; flex-shrink: 0;
-  text-shadow: 0 0 10px var(--accent);
-  animation: blink 1.1s step-end infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
+        /* Bulk Input Bar */
+        .input-bar {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
 
-.code-textarea {
-  flex: 1; min-height: 40px; max-height: 110px; resize: vertical;
-  background: rgba(9, 6, 20, 0.85); color: var(--code);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-family: inherit; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.1em; caret-color: var(--code); outline: none;
-}
-.code-textarea::placeholder { color: var(--text-dim); font-weight: 400; font-size: 11px; }
-.code-textarea:focus { border-color: var(--border-hi); box-shadow: 0 0 10px rgba(124,58,237,0.35); }
+        .bulk-textarea {
+            flex: 1;
+            min-width: 0;
+            height: 66px;
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            color: #111111;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            line-height: 1.35;
+            padding: 8px 10px;
+            resize: vertical;
+            outline: none;
+        }
 
-.btn-add {
-  background: linear-gradient(135deg, #7c3aed, #9333ea);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  padding: 0 18px;
-  font-family: inherit; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.1em; cursor: pointer;
-  box-shadow: 0 2px 12px rgba(124, 58, 237, 0.4);
-  transition: transform .1s, box-shadow .15s;
-}
-.btn-add:active {
-  transform: scale(0.97);
-  box-shadow: 0 0 18px rgba(192, 38, 211, 0.65);
-}
+        .bulk-textarea::placeholder {
+            color: #6B7280;
+            font-weight: 500;
+            letter-spacing: normal;
+        }
 
-/* Card List (DiscordServerTags-inspired two-row cards) */
-.code-list { display: flex; flex-direction: column; gap: 10px; }
+        .bulk-textarea:focus {
+            border-color: #9CA3AF;
+        }
 
-.voucher-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-  transition: border-color .2s, transform .15s;
-  animation: row-in .28s ease;
-}
-.voucher-card:hover {
-  border-color: rgba(124, 58, 237, 0.65);
-}
-@keyframes row-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
-}
+        .btn-add-tall {
+            background-color: #E5E7EB;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 0 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.1s ease, transform 0.06s ease;
+        }
 
-/* Card Top Row: Wide Code Banner Pill + Primary Action Button */
-.card-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+        .btn-add-tall:hover {
+            background-color: #DFE2E7;
+        }
 
-.code-banner {
-  flex: 1;
-  min-width: 0;
-  height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(168, 85, 247, 0.55);
-  background: linear-gradient(90deg, rgba(147, 51, 234, 0.24) 0%, rgba(28, 18, 52, 0.85) 55%, rgba(16, 12, 30, 0.95) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 14px;
-  box-shadow: inset 0 0 14px rgba(147, 51, 234, 0.18);
-  cursor: pointer;
-  user-select: none;
-}
+        .btn-add-tall:active {
+            transform: scale(0.97);
+            background-color: #D6DAE1;
+        }
 
-.code-banner.claimed-banner {
-  border-color: rgba(59, 130, 246, 0.45);
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, rgba(18, 20, 42, 0.9) 100%);
-}
-.code-banner.borrowed-banner {
-  border-color: rgba(245, 158, 11, 0.45);
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(28, 20, 32, 0.9) 100%);
-}
-.code-banner.deleted-banner {
-  border-color: rgba(244, 63, 94, 0.45);
-  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18) 0%, rgba(28, 16, 28, 0.9) 100%);
-}
+        /* Voucher Lists & Cards */
+        .code-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-.code-value {
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--code);
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  text-shadow: 0 0 10px rgba(232, 121, 249, 0.55);
-  transition: filter .15s, text-shadow .15s;
-}
-.code-value.blurred {
-  filter: blur(5px);
-  text-shadow: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
+        .voucher-card {
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            contain: layout style;
+        }
 
-.btn-primary-act {
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 10px;
-  border: none;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
-  color: #fff;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
-  transition: transform .1s, filter .15s;
-}
-.btn-primary-act:active {
-  transform: scale(0.96);
-  filter: brightness(1.12);
-}
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
-/* Card Bottom Row: Status Pill + Meta + Secondary Action Pills */
-.card-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+        /* Clean white-grey pill banner for codes */
+        .code-banner {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.12s ease, background-color 0.12s ease;
+        }
 
-.meta-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+        .code-banner:active {
+            background-color: #F9FAFB;
+            border-color: #D1D5DB;
+        }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(59, 130, 246, 0.14);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.status-badge.claimed {
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  border-color: rgba(16, 185, 129, 0.3);
-}
-.status-badge.borrowed {
-  background: rgba(245, 158, 11, 0.14);
-  color: #fbbf24;
-  border-color: rgba(245, 158, 11, 0.3);
-}
-.status-badge.deleted {
-  background: rgba(244, 63, 94, 0.14);
-  color: #fb7185;
-  border-color: rgba(244, 63, 94, 0.3);
-}
+        .code-banner.record-banner {
+            cursor: default;
+        }
 
-.meta-pill {
-  background: var(--pill-bg);
-  color: var(--text-dim);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-}
+        .code-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: #111111;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-.card-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-}
+        .code-value.is-decoy {
+            color: #6B7280;
+            font-weight: 600;
+        }
 
-.pill-btn {
-  background: var(--pill-bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 5px 11px;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all .14s ease;
-}
-.pill-btn:hover, .pill-btn:active {
-  border-color: var(--border-hi);
-  color: #fff;
-  background: rgba(124, 58, 237, 0.22);
-}
-.pill-btn.warn:hover, .pill-btn.warn:active {
-  border-color: var(--warn);
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.15);
-}
-.pill-btn.danger:hover, .pill-btn.danger:active {
-  border-color: var(--danger);
-  color: #fb7185;
-  background: rgba(244, 63, 94, 0.15);
-}
+        .decoy-tag {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            color: #9CA3AF;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
 
-.empty-msg {
-  color: var(--text-dim); font-size: 12px; letter-spacing: 0.08em;
-  text-align: center; padding: 28px;
-  background: var(--card-bg);
-  border: 1px dashed var(--border);
-  border-radius: 16px;
-}
+        /* Primary Buy Button */
+        .btn-primary-act {
+            height: 36px;
+            padding: 0 15px;
+            background-color: #111111;
+            border: 1px solid #111111;
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.1s ease, transform 0.06s ease;
+        }
 
-/* Sub-Panels */
-.sub-panel {
-  position: fixed; inset: 0;
-  background: rgba(7, 5, 16, 0.97);
-  z-index: 40; overflow-y: auto;
-  animation: panel-in .22s ease;
-}
-.sub-panel[hidden] { display: none; }
+        .btn-primary-act:hover {
+            background-color: #262626;
+        }
 
-@keyframes panel-in {
-  from { opacity: 0; transform: translateX(18px); }
-  to   { opacity: 1; transform: none; }
-}
+        .btn-primary-act:active {
+            transform: scale(0.97);
+        }
 
-.toast {
-  position: fixed; bottom: 22px; left: 50%;
-  transform: translateX(-50%);
-  background: rgba(18, 13, 36, 0.96); color: var(--code);
-  border: 1px solid var(--border-hi);
-  border-radius: 999px;
-  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.5);
-  padding: 8px 20px;
-  font-family: inherit; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.1em; z-index: 60;
-  opacity: 0; pointer-events: none; transition: opacity .2s;
-  text-shadow: 0 0 8px var(--glow);
-  white-space: nowrap;
-}
-.toast.show { opacity: 1; }
-</style>
+        /* Bottom Meta & Pill Actions Row */
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .meta-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            background-color: #E5E7EB;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            color: #111111;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            padding: 3px 7px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .meta-pill {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            color: #4B5563;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 7px;
+            white-space: nowrap;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .pill-btn {
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.06s ease;
+        }
+
+        .pill-btn:hover {
+            background-color: #E5E7EB;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.96);
+            background-color: #D6DAE1;
+        }
+
+        .pill-btn.active-toggle {
+            background-color: #E5E7EB;
+            border-color: #9CA3AF;
+        }
+
+        .pill-btn.retrieve {
+            background-color: #111111;
+            border-color: #111111;
+            color: #FFFFFF;
+        }
+
+        .pill-btn.retrieve:hover {
+            background-color: #262626;
+        }
+
+        /* Transfer Toggle & Inline 2x2 Grid */
+        .transfer-btn {
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.1s ease, border-color 0.1s ease;
+        }
+
+        .transfer-btn:hover, .transfer-btn.open {
+            background-color: #E5E7EB;
+            border-color: #9CA3AF;
+        }
+
+        .transfer-holder {
+            width: 100%;
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 6px;
+            margin-top: 2px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        .transfer-holder[hidden] {
+            display: none;
+        }
+
+        .transfer-opt {
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.1s ease, border-color 0.1s ease;
+        }
+
+        .transfer-opt:hover:not(.is-current) {
+            background-color: #E5E7EB;
+            border-color: #D1D5DB;
+        }
+
+        .transfer-opt.is-current {
+            background-color: #FFFFFF;
+            color: #9CA3AF;
+            border-style: dashed;
+            border-color: #D1D5DB;
+            cursor: default;
+        }
+
+        /* Full-screen white sub-panels */
+        .sub-panel {
+            position: fixed;
+            inset: 0;
+            background-color: #FFFFFF;
+            z-index: 40;
+            overflow-y: auto;
+        }
+
+        .sub-panel[hidden] {
+            display: none;
+        }
+
+        /* Empty State */
+        .empty-msg {
+            background-color: #F1F2F4;
+            border: 1px dashed #D1D5DB;
+            border-radius: 10px;
+            padding: 24px 14px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6B7280;
+        }
+
+        /* Discreet Footer Backup Links */
+        .footer-backup {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 11.5px;
+            color: #9CA3AF;
+        }
+
+        .footer-link {
+            background: none;
+            border: none;
+            color: #6B7280;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        .footer-link:hover {
+            color: #111111;
+            text-decoration: underline;
+        }
+
+        /* Clean White Retrieve PIN Popup */
+        .pin-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.45);
+            z-index: 55;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .pin-overlay[hidden] {
+            display: none;
+        }
+
+        .pin-modal {
+            width: 100%;
+            max-width: 248px;
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+        }
+
+        .pin-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #374151;
+            text-transform: uppercase;
+        }
+
+        .pin-close {
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            color: #111111;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pin-close:active {
+            background-color: #E5E7EB;
+        }
+
+        .pin-output {
+            height: 42px;
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.35em;
+            padding-left: 0.35em;
+            color: #111111;
+            transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .pin-output.error {
+            background-color: #FEF2F2;
+            border-color: #EF4444;
+            color: #DC2626;
+            animation: shake 0.24s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .pin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .pin-key {
+            height: 44px;
+            background-color: #F1F2F4;
+            border: 1px solid #E5E7EB;
+            border-radius: 9px;
+            color: #111111;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.1s ease, transform 0.06s ease;
+        }
+
+        .pin-key:hover {
+            background-color: #E5E7EB;
+        }
+
+        .pin-key:active {
+            background-color: #D1D5DB;
+            transform: scale(0.95);
+        }
+
+        /* Subtle Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #111111;
+            color: #FFFFFF;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
 </head>
 <body>
 
-<canvas id="bg-canvas"></canvas>
-<div id="scanlines"></div>
-<div id="vignette"></div>
-
+<!-- ==================== MAIN VIEW: VOUCHER CODES ==================== -->
 <div class="app-wrap" id="main-screen">
-  <div class="top-bar">
-    <div>
-      <div class="top-title">VAULT//SYS</div>
-      <div class="top-sub">VOUCHER MANAGEMENT TERMINAL</div>
-      <div class="top-meta" id="available-count">AVAIL:0 | CLAIMED:0 &bull; BRWD:0 &bull; DEL:0</div>
+    <div class="card header-card">
+        <div class="header-left">
+            <div class="header-title">Voucher Codes</div>
+            <div class="header-sub" id="available-count">
+                Available: 0 &mdash; Claimed: 0 &bull; Borrowed: 0 &bull; Deleted: 0
+            </div>
+        </div>
+        <div class="nav-group">
+            <button class="btn" id="btn-open-claimed">Claimed</button>
+            <button class="btn" id="btn-open-borrowed">Borrowed</button>
+            <button class="btn" id="btn-open-deleted">Deleted</button>
+        </div>
     </div>
-    <div class="top-nav">
-      <button class="nav-btn" id="btn-open-claimed">CLMD</button>
-      <button class="nav-btn" id="btn-open-borrowed">BRWD</button>
-      <button class="nav-btn" id="btn-open-deleted">DEL</button>
+
+    <div class="input-bar">
+        <textarea
+            class="bulk-textarea"
+            id="code-input"
+            rows="2"
+            placeholder="Paste codes (8 chars, 1 or 0, no I or O)&#10;CODE1&#10;CODE2"
+            autocapitalize="characters"
+            autocomplete="off"
+            spellcheck="false"
+        ></textarea>
+        <button class="btn-add-tall" id="btn-add">Add</button>
     </div>
-  </div>
 
-  <div class="add-box">
-    <span class="add-prompt">&#9654;</span>
-    <textarea class="code-textarea" id="code-input" rows="2"
-      placeholder="PASTE CODES &#8212; 1 PER LINE OR SPACE SEPARATED"
-      autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
-    <button class="btn-add" id="btn-add">ADD</button>
-  </div>
+    <div class="code-list" id="code-list"></div>
 
-  <div class="code-list" id="code-list"></div>
+    <div class="footer-backup">
+        <button class="footer-link" id="btn-export-backup">Export Backup</button>
+        <span>&bull;</span>
+        <button class="footer-link" id="btn-import-backup">Import Backup</button>
+        <input id="import-file-input" type="file" accept=".json" hidden>
+    </div>
 </div>
 
-<!-- Claimed Panel -->
+<!-- ==================== CLAIMED PANEL ==================== -->
 <div class="sub-panel" id="claimed-panel" hidden>
-  <div class="app-wrap">
-    <div class="top-bar">
-      <div>
-        <div class="top-title">// CLAIMED</div>
-        <div class="top-meta" id="claimed-count">TOTAL: 0</div>
-      </div>
-      <div class="top-nav">
-        <button class="nav-btn" id="btn-close-claimed">&#8592; BACK</button>
-      </div>
+    <div class="app-wrap">
+        <div class="card sub-header-card">
+            <div class="header-left">
+                <div class="header-title">Claimed Codes</div>
+                <div class="header-sub" id="claimed-count">Total Claimed: 0</div>
+            </div>
+            <div class="nav-group">
+                <button class="btn btn-back" id="btn-close-claimed">&larr; Back</button>
+            </div>
+        </div>
+        <div class="code-list" id="claimed-list"></div>
     </div>
-    <div class="code-list" id="claimed-list"></div>
-  </div>
 </div>
 
-<!-- Borrowed Panel -->
+<!-- ==================== BORROWED PANEL ==================== -->
 <div class="sub-panel" id="borrowed-panel" hidden>
-  <div class="app-wrap">
-    <div class="top-bar">
-      <div>
-        <div class="top-title">// BORROWED</div>
-        <div class="top-meta" id="borrowed-count">TOTAL: 0</div>
-      </div>
-      <div class="top-nav">
-        <button class="nav-btn" id="btn-close-borrowed">&#8592; BACK</button>
-      </div>
+    <div class="app-wrap">
+        <div class="card sub-header-card">
+            <div class="header-left">
+                <div class="header-title">Borrowed Codes</div>
+                <div class="header-sub" id="borrowed-count">Total Borrowed: 0</div>
+            </div>
+            <div class="nav-group">
+                <button class="btn btn-back" id="btn-close-borrowed">&larr; Back</button>
+            </div>
+        </div>
+        <div class="code-list" id="borrowed-list"></div>
     </div>
-    <div class="code-list" id="borrowed-list"></div>
-  </div>
 </div>
 
-<!-- Deleted Panel -->
+<!-- ==================== DELETED PANEL ==================== -->
 <div class="sub-panel" id="deleted-panel" hidden>
-  <div class="app-wrap">
-    <div class="top-bar">
-      <div>
-        <div class="top-title">// DELETED</div>
-        <div class="top-meta" id="deleted-count">TOTAL: 0</div>
-      </div>
-      <div class="top-nav">
-        <button class="nav-btn" id="btn-close-deleted">&#8592; BACK</button>
-      </div>
+    <div class="app-wrap">
+        <div class="card sub-header-card">
+            <div class="header-left">
+                <div class="header-title">Deleted Codes</div>
+                <div class="header-sub" id="deleted-count">Total Deleted: 0</div>
+            </div>
+            <div class="nav-group">
+                <button class="btn btn-back" id="btn-close-deleted">&larr; Back</button>
+            </div>
+        </div>
+        <div class="code-list" id="deleted-list"></div>
     </div>
-    <div class="code-list" id="deleted-list"></div>
-  </div>
+</div>
+
+<!-- ==================== RETRIEVE PIN POPUP ==================== -->
+<div class="pin-overlay" id="pin-overlay" hidden>
+    <div class="pin-modal" role="dialog" aria-modal="true" aria-label="Retrieve Passcode">
+        <div class="pin-header">
+            <span>Retrieve PIN</span>
+            <button class="pin-close" id="btn-close-pin">X</button>
+        </div>
+        <div class="pin-output" id="pin-output">___</div>
+        <div class="pin-grid" id="pin-grid">
+            <button class="pin-key" data-digit="7">7</button>
+            <button class="pin-key" data-digit="8">8</button>
+            <button class="pin-key" data-digit="9">9</button>
+            <button class="pin-key" data-digit="4">4</button>
+            <button class="pin-key" data-digit="5">5</button>
+            <button class="pin-key" data-digit="6">6</button>
+            <button class="pin-key" data-digit="1">1</button>
+            <button class="pin-key" data-digit="2">2</button>
+            <button class="pin-key" data-digit="3">3</button>
+        </div>
+    </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 // ═══════════════════════════════════════
-//  VIRUS WORM ANIMATION
+//  APP LOGIC + CLAIMED-POOL 3S ROTATOR
 // ═══════════════════════════════════════
-const canvas = document.getElementById('bg-canvas');
-const ctx = canvas.getContext('2d');
+const STORAGE_KEY  = 'fn_vouchers_v1';
+const RETRIEVE_PIN = '123';
+const SAFE_CHARS   = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
 
-const WORM_CHARS = 'ABCDEF0123456789ΨΩ∞⌦Σ≠≈×÷◒▲█▓▒░╬═│┐┌┼';
-const HEAD_POOL  = ['Ψ', '◒', 'Ω', '⌦', 'Σ', '█', '▲'];
-
-const SEG_N    = 60;
-const SEG_STEP = 7;
-const SPEED    = 2.6;
-
-let trail = [];
-let angle = Math.random() * Math.PI * 2;
-let bodyChars = Array.from({ length: SEG_N }, () =>
-  WORM_CHARS[Math.floor(Math.random() * WORM_CHARS.length)]);
-let headChar  = HEAD_POOL[0];
-let raf;
-
-function resizeCanvas() {
-  canvas.width  = window.innerWidth;
-  canvas.height = window.innerHeight;
-  trail = [];
-  const cx = canvas.width / 2, cy = canvas.height / 2;
-  for (let i = 0; i < SEG_N * SEG_STEP + 20; i++) trail.push({ x: cx, y: cy });
-}
-
-function stepWorm() {
-  const W = canvas.width, H = canvas.height;
-  const MAR = 80;
-
-  angle += (Math.random() - 0.5) * 0.13;
-  if (Math.random() < 0.009) angle += (Math.random() - 0.5) * Math.PI * 0.9;
-
-  const hx = trail[0].x, hy = trail[0].y;
-  if (hx < MAR)     angle += 0.20 * (1 - hx / MAR);
-  if (hx > W - MAR) angle -= 0.20 * (1 - (W - hx) / MAR);
-  if (hy < MAR)     angle += 0.20 * (1 - hy / MAR);
-  if (hy > H - MAR) angle -= 0.20 * (1 - (H - hy) / MAR);
-
-  const nx = Math.max(4, Math.min(W - 4, hx + Math.cos(angle) * SPEED));
-  const ny = Math.max(4, Math.min(H - 4, hy + Math.sin(angle) * SPEED));
-
-  trail.unshift({ x: nx, y: ny });
-  if (trail.length > SEG_N * SEG_STEP + 50) trail.pop();
-
-  const mutCount = Math.random() < 0.04 ? 3 : 1;
-  for (let m = 0; m < mutCount; m++) {
-    const idx = Math.floor(Math.random() * bodyChars.length);
-    bodyChars[idx] = WORM_CHARS[Math.floor(Math.random() * WORM_CHARS.length)];
-  }
-  if (Math.random() < 0.006) headChar = HEAD_POOL[Math.floor(Math.random() * HEAD_POOL.length)];
-}
-
-function drawWorm() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'middle';
-
-  for (let i = SEG_N - 1; i >= 0; i--) {
-    const tidx = Math.min(i * SEG_STEP, trail.length - 1);
-    const { x, y } = trail[tidx];
-    const t  = i / SEG_N;
-    const br = 1 - t * 0.82;
-    const sz = i === 0 ? 22 : Math.max(9, 18 - t * 7);
-
-    ctx.font = `bold ${sz}px 'Space Mono', monospace`;
-
-    if (i === 0) {
-      ctx.shadowColor = '#ff00ff';
-      ctx.shadowBlur  = 28;
-      ctx.fillStyle   = 'rgba(255,255,255,0.98)';
-      ctx.fillText(headChar, x, y);
-      ctx.shadowColor = '#c026d3';
-      ctx.shadowBlur  = 50;
-      ctx.fillStyle   = 'rgba(255,200,255,0.25)';
-      ctx.font = `bold ${sz + 6}px 'Space Mono', monospace`;
-      ctx.fillText(headChar, x, y);
-    } else if (i < 6) {
-      ctx.shadowColor = '#e879f9';
-      ctx.shadowBlur  = 18;
-      ctx.fillStyle   = `rgba(248,183,254,${br})`;
-      ctx.fillText(bodyChars[i], x, y);
-    } else if (i < 18) {
-      ctx.shadowColor = '#c026d3';
-      ctx.shadowBlur  = 10;
-      ctx.fillStyle   = `rgba(192,38,211,${br})`;
-      ctx.fillText(bodyChars[i], x, y);
-    } else if (i < 38) {
-      ctx.shadowColor = '#7c3aed';
-      ctx.shadowBlur  = 5;
-      ctx.fillStyle   = `rgba(124,58,237,${br})`;
-      ctx.fillText(bodyChars[i], x, y);
-    } else {
-      ctx.shadowBlur  = 0;
-      ctx.fillStyle   = `rgba(76,29,149,${br * 0.7})`;
-      ctx.fillText(bodyChars[i], x, y);
-    }
-    ctx.shadowBlur = 0;
-  }
-}
-
-function loop() {
-  stepWorm();
-  drawWorm();
-  raf = requestAnimationFrame(loop);
-}
-
-window.addEventListener('resize', () => { cancelAnimationFrame(raf); resizeCanvas(); loop(); });
-resizeCanvas();
-loop();
-
-
-// ═══════════════════════════════════════
-//  APP LOGIC
-// ═══════════════════════════════════════
-const STORAGE_KEY = 'fn_vouchers_v1';
 const revealedMap = {};
+const activeMaskMap = {};
+let openTransferKey = null; // e.g. "claimed:ABC12345"
+let toastTimer = null;
+let pendingRetrieveCode = null;
+let pinBuffer = '';
+
+function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function makeFallbackMask(seedStr, index) {
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+        const chCode = seedStr.charCodeAt(i % Math.max(1, seedStr.length));
+        out += SAFE_CHARS[(chCode * (i + 3) + index * 11 + i * 7) % SAFE_CHARS.length];
+    }
+    return out;
+}
+
+function getClaimedPool(store) {
+    return store.codes
+        .filter(c => c.claimed && !c.borrowed && !c.deleted && c.code)
+        .map(c => c.code);
+}
+
+function assignUniqueMasks(availItems, claimedPool, forceNew = false) {
+    const usedInCycle = new Set();
+    const shuffledPool = shuffleArray(claimedPool);
+    const availPool = shuffledPool.filter(c => !usedInCycle.has(c));
+    let poolCursor = 0;
+
+    for (let i = 0; i < availItems.length; i++) {
+        const realCode = availItems[i].code;
+        if (revealedMap[realCode]) {
+            delete activeMaskMap[realCode];
+            continue;
+        }
+
+        const current = activeMaskMap[realCode];
+        const currentStillValid =
+            !forceNew &&
+            current &&
+            claimedPool.includes(current) &&
+            !usedInCycle.has(current);
+
+        if (currentStillValid) {
+            usedInCycle.add(current);
+            continue;
+        }
+
+        let picked = null;
+        while (poolCursor < availPool.length) {
+            const candidate = availPool[poolCursor++];
+            if (candidate !== realCode && !usedInCycle.has(candidate)) {
+                picked = candidate;
+                break;
+            }
+        }
+
+        if (!picked) {
+            let fallbackIdx = i + 1;
+            let fb = makeFallbackMask(realCode, fallbackIdx);
+            while (fb === realCode || usedInCycle.has(fb)) {
+                fallbackIdx++;
+                fb = makeFallbackMask(realCode + '_' + Date.now(), fallbackIdx);
+            }
+            picked = fb;
+        }
+
+        activeMaskMap[realCode] = picked;
+        usedInCycle.add(picked);
+    }
+}
+
+function rotateMasksInPlace() {
+    if (!document.getElementById('claimed-panel').hidden ||
+        !document.getElementById('borrowed-panel').hidden ||
+        !document.getElementById('deleted-panel').hidden) {
+        return;
+    }
+
+    const s = loadStore();
+    const avail = s.codes.filter(isAvail);
+    if (!avail.length) return;
+
+    const claimedPool = getClaimedPool(s);
+    assignUniqueMasks(avail, claimedPool, true);
+
+    for (const item of avail) {
+        if (revealedMap[item.code]) continue;
+        const card = document.querySelector(`.voucher-card[data-code="${CSS.escape(item.code)}"]`);
+        if (!card) continue;
+        const valEl = card.querySelector('.code-value');
+        if (valEl) {
+            valEl.textContent = activeMaskMap[item.code];
+            valEl.classList.add('is-decoy');
+        }
+    }
+}
 
 function loadStore() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (raw && Array.isArray(raw.codes)) {
-      return {
-        codes: raw.codes.map(item => {
-          const isBorrowed = Boolean(item.borrowed);
-          const isDeleted  = Boolean(item.deleted);
-          const isClaimed  = Boolean((item.claimed || item.used) && !isBorrowed && !isDeleted);
-          return {
-            code: String(item.code || '').toUpperCase(),
-            claimed: isClaimed, borrowed: isBorrowed, deleted: isDeleted,
-            addedAt:    item.addedAt    || Date.now(),
-            claimedAt:  item.claimedAt  || item.usedAt || null,
-            borrowedAt: item.borrowedAt || (isBorrowed ? (item.usedAt || Date.now()) : null),
-            deletedAt:  item.deletedAt  || null
-          };
-        })
-      };
-    }
-  } catch {}
-  return { codes: [] };
+    try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && Array.isArray(raw.codes)) {
+            return {
+                codes: raw.codes.map(item => {
+                    const isBorrowed = Boolean(item.borrowed);
+                    const isDeleted  = Boolean(item.deleted);
+                    const isClaimed  = Boolean((item.claimed || item.used) && !isBorrowed && !isDeleted);
+                    return {
+                        code: String(item.code || '').toUpperCase(),
+                        claimed: isClaimed,
+                        borrowed: isBorrowed,
+                        deleted: isDeleted,
+                        addedAt:    item.addedAt    || Date.now(),
+                        claimedAt:  item.claimedAt  || item.usedAt || null,
+                        borrowedAt: item.borrowedAt || (isBorrowed ? (item.usedAt || Date.now()) : null),
+                        deletedAt:  item.deletedAt  || null
+                    };
+                })
+            };
+        }
+    } catch {}
+    return { codes: [] };
 }
 
 function saveStore(d) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    } catch {
+        showToast('Storage full - Export Backup');
+    }
 }
 
 function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 1800);
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
 function sanitizeCode(raw) {
-  const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.includes('I') || c.includes('O')) return null;
-  if (c.length !== 8) return null;
-  if (!/[A-Z]/.test(c) || !/[0-9]/.test(c)) return null;
-  return c;
+    const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.includes('I') || c.includes('O')) return null;
+    if (c.length !== 8) return null;
+    if (!/[A-Z0-9]/.test(c)) return null;
+    return c;
 }
 
 function fmtShortTime(ts) {
-  const d = new Date(ts || Date.now());
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const d = new Date(ts || Date.now());
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 }
 
 function fmtTime(ts) {
-  const d = new Date(ts || Date.now());
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' })
-    + ' • '
-    + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const d = new Date(ts || Date.now());
+    const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const month = months[d.getMonth()];
+    const day = String(d.getDate()).padStart(2, '0');
+    const year = d.getFullYear();
+
+    let hours = d.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const hh = String(hours).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+
+    return `${month} ${day}, ${year} — ${hh}:${mm}:${ss} ${ampm}`;
 }
 
 function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast('COPIED: ' + text)).catch(() => fallbackCopy(text));
-  } else {
-    fallbackCopy(text);
-  }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('Copied: ' + text);
+    } catch {
+        showToast('Copy failed');
+    }
+    document.body.removeChild(ta);
 }
 
-function fallbackCopy(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  document.body.appendChild(ta);
-  ta.select();
-  document.execCommand('copy');
-  document.body.removeChild(ta);
-  showToast('COPIED: ' + text);
+function isAvail(item) {
+    return !item.claimed && !item.borrowed && !item.deleted;
 }
 
-function isAvail(item) { return !item.claimed && !item.borrowed && !item.deleted; }
+function applyStatusTransfer(code, dest) {
+    const s = loadStore();
+    const idx = s.codes.findIndex(c => c.code === code);
+    if (idx === -1) return;
+
+    const now = Date.now();
+    const base = { ...s.codes[idx] };
+
+    if (dest === 'available') {
+        s.codes[idx] = { ...base, claimed: false, borrowed: false, deleted: false, deletedAt: null };
+        showToast('Transferred to Available');
+    } else if (dest === 'claimed') {
+        s.codes[idx] = { ...base, claimed: true, borrowed: false, deleted: false, claimedAt: base.claimedAt || now, deletedAt: null };
+        showToast('Transferred to Claimed');
+    } else if (dest === 'borrowed') {
+        s.codes[idx] = { ...base, claimed: false, borrowed: true, deleted: false, borrowedAt: base.borrowedAt || now, deletedAt: null };
+        showToast('Transferred to Borrowed');
+    } else if (dest === 'deleted') {
+        s.codes[idx] = { ...base, claimed: false, borrowed: false, deleted: true, deletedAt: now };
+        showToast('Transferred to Deleted');
+    }
+
+    delete revealedMap[code];
+    delete activeMaskMap[code];
+    openTransferKey = null;
+    saveStore(s);
+    renderAll();
+}
+
+function toggleReveal(code) {
+    revealedMap[code] = !revealedMap[code];
+    const rev = Boolean(revealedMap[code]);
+    const card = document.querySelector(`.voucher-card[data-code="${CSS.escape(code)}"]`);
+    if (!card) {
+        renderAll();
+        return;
+    }
+
+    const s = loadStore();
+    const avail = s.codes.filter(isAvail);
+    assignUniqueMasks(avail, getClaimedPool(s), false);
+
+    const valEl = card.querySelector('.code-value');
+    const decoyTag = card.querySelector('.decoy-tag');
+    const toggleBtn = card.querySelector('.pill-btn[data-action="toggle"]');
+
+    if (valEl) {
+        valEl.textContent = rev ? code : (activeMaskMap[code] || makeFallbackMask(code, 1));
+        valEl.classList.toggle('is-decoy', !rev);
+    }
+    if (decoyTag) {
+        decoyTag.textContent = rev ? 'TAP TO COPY' : 'HIDDEN';
+    }
+    if (toggleBtn) {
+        toggleBtn.textContent = rev ? 'Hide' : 'Show';
+        toggleBtn.classList.toggle('active-toggle', rev);
+    }
+}
+
+function renderTransferHolder(code, currentBucket) {
+    const key = `${currentBucket}:${code}`;
+    const isOpen = openTransferKey === key;
+    const opts = [
+        { id: 'available', label: 'Available' },
+        { id: 'claimed',   label: 'Claimed' },
+        { id: 'borrowed',  label: 'Borrowed' },
+        { id: 'deleted',   label: 'Deleted' }
+    ];
+
+    return `
+        <div class="transfer-holder" data-transfer-holder="${key}" ${isOpen ? '' : 'hidden'}>
+            ${opts.map(o => {
+                const isCurrent = o.id === currentBucket;
+                return `<button class="transfer-opt ${isCurrent ? 'is-current' : ''}"
+                    data-transfer-dest="${o.id}"
+                    data-transfer-code="${code}"
+                    data-transfer-from="${currentBucket}">${o.label}</button>`;
+            }).join('')}
+        </div>`;
+}
 
 function renderAll() {
-  const s = loadStore();
-  const avail    = s.codes.filter(isAvail);
-  const claimed  = s.codes.filter(c => c.claimed && !c.borrowed && !c.deleted)
-    .sort((a, b) => (b.claimedAt  || 0) - (a.claimedAt  || 0));
-  const borrowed = s.codes.filter(c => c.borrowed && !c.deleted)
-    .sort((a, b) => (b.borrowedAt || 0) - (a.borrowedAt || 0));
-  const deleted  = s.codes.filter(c => c.deleted)
-    .sort((a, b) => (b.deletedAt  || 0) - (a.deletedAt  || 0));
+    const s = loadStore();
+    const avail = s.codes.filter(isAvail);
+    const claimed = s.codes.filter(c => c.claimed && !c.borrowed && !c.deleted)
+        .sort((a, b) => (b.claimedAt || 0) - (a.claimedAt || 0));
+    const borrowed = s.codes.filter(c => c.borrowed && !c.deleted)
+        .sort((a, b) => (b.borrowedAt || 0) - (a.borrowedAt || 0));
+    const deleted = s.codes.filter(c => c.deleted)
+        .sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
 
-  document.getElementById('available-count').textContent =
-    `AVAIL:${avail.length} | CLAIMED:${claimed.length} • BRWD:${borrowed.length} • DEL:${deleted.length}`;
-  document.getElementById('claimed-count').textContent  = `TOTAL CLAIMED: ${claimed.length}`;
-  document.getElementById('borrowed-count').textContent = `TOTAL BORROWED: ${borrowed.length}`;
-  document.getElementById('deleted-count').textContent  = `TOTAL DELETED: ${deleted.length}`;
+    assignUniqueMasks(avail, claimed.map(c => c.code), false);
 
-  const listEl = document.getElementById('code-list');
-  if (!avail.length) {
-    listEl.innerHTML = '<div class="empty-msg">// VAULT IS EMPTY</div>';
-  } else {
-    listEl.innerHTML = avail.map((item, i) => {
-      const rev = Boolean(revealedMap[item.code]);
-      const idx = String(i + 1).padStart(2, '0');
-      return `
-        <div class="voucher-card" data-code="${item.code}">
-          <div class="card-top">
-            <div class="code-banner" data-action="eye" data-code="${item.code}">
-              <span class="code-value ${rev ? '' : 'blurred'}">${item.code}</span>
-            </div>
-            <button class="btn-primary-act" data-action="buy" data-code="${item.code}">Buy</button>
-          </div>
-          <div class="card-bottom">
-            <div class="meta-group">
-              <span class="status-badge">&#9670; #${idx}</span>
-              <span class="meta-pill">${fmtShortTime(item.addedAt)}</span>
-            </div>
-            <div class="card-actions">
-              <button class="pill-btn" data-action="eye" data-code="${item.code}">${rev ? 'Hide' : 'Eye'}</button>
-              <button class="pill-btn warn" data-action="borrow" data-code="${item.code}">Brwd</button>
-              <button class="pill-btn danger" data-action="delete" data-code="${item.code}">Del</button>
-            </div>
-          </div>
-        </div>`;
-    }).join('');
-  }
+    document.getElementById('available-count').innerHTML =
+        `Available: ${avail.length} &mdash; Claimed: ${claimed.length} &bull; Borrowed: ${borrowed.length} &bull; Deleted: ${deleted.length}`;
+    document.getElementById('claimed-count').textContent  = `Total Claimed: ${claimed.length}`;
+    document.getElementById('borrowed-count').textContent = `Total Borrowed: ${borrowed.length}`;
+    document.getElementById('deleted-count').textContent  = `Total Deleted: ${deleted.length}`;
 
-  const makeRecords = (items, tag, cls, tsKey) => items.length
-    ? items.map(item => `
-        <div class="voucher-card">
-          <div class="card-top">
-            <div class="code-banner ${cls}-banner">
-              <span class="code-value">${item.code}</span>
-            </div>
-            <button class="pill-btn" data-copy="${item.code}">Copy</button>
-          </div>
-          <div class="card-bottom">
-            <div class="meta-group">
-              <span class="status-badge ${cls}">&#9670; ${tag}</span>
-              <span class="meta-pill">${fmtTime(item[tsKey])}</span>
-            </div>
-          </div>
-        </div>`).join('')
-    : '<div class="empty-msg">// NONE</div>';
+    const listEl = document.getElementById('code-list');
+    if (!avail.length) {
+        listEl.innerHTML = '<div class="empty-msg">No available codes. Paste 8-character codes above and tap Add.</div>';
+    } else {
+        listEl.innerHTML = avail.map((item, i) => {
+            const rev = Boolean(revealedMap[item.code]);
+            const idx = String(i + 1).padStart(2, '0');
+            const shownText = rev ? item.code : (activeMaskMap[item.code] || makeFallbackMask(item.code, i + 1));
+            return `
+                <div class="voucher-card" data-code="${item.code}">
+                    <div class="card-top">
+                        <div class="code-banner" data-action="banner" data-code="${item.code}">
+                            <span class="code-value ${rev ? '' : 'is-decoy'}">${shownText}</span>
+                            <span class="decoy-tag">${rev ? 'TAP TO COPY' : 'HIDDEN'}</span>
+                        </div>
+                        <button class="btn-primary-act" data-action="buy" data-code="${item.code}">Buy</button>
+                    </div>
+                    <div class="card-bottom">
+                        <div class="meta-group">
+                            <span class="status-badge">#${idx}</span>
+                            <span class="meta-pill">${fmtShortTime(item.addedAt)}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="pill-btn ${rev ? 'active-toggle' : ''}" data-action="toggle" data-code="${item.code}">${rev ? 'Hide' : 'Show'}</button>
+                            <button class="pill-btn" data-action="borrow" data-code="${item.code}">Brwd</button>
+                            <button class="pill-btn" data-action="delete" data-code="${item.code}">Del</button>
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+    }
 
-  document.getElementById('claimed-list').innerHTML  = makeRecords(claimed, 'Claimed', 'claimed', 'claimedAt');
-  document.getElementById('borrowed-list').innerHTML = makeRecords(borrowed, 'Borrowed', 'borrowed', 'borrowedAt');
-  document.getElementById('deleted-list').innerHTML  = makeRecords(deleted, 'Deleted', 'deleted', 'deletedAt');
+    const makeRecords = (items, tag, bucket, tsKey) => items.length
+        ? items.map(item => {
+            const tKey = `${bucket}:${item.code}`;
+            const isOpen = openTransferKey === tKey;
+            return `
+                <div class="voucher-card">
+                    <div class="card-top">
+                        <div class="code-banner record-banner">
+                            <span class="code-value">${item.code}</span>
+                        </div>
+                        <button class="pill-btn" data-copy="${item.code}">Copy</button>
+                    </div>
+                    <div class="card-bottom">
+                        <div class="meta-group">
+                            <span class="status-badge">${tag}</span>
+                            <button class="transfer-btn ${isOpen ? 'open' : ''}" data-transfer-toggle="${tKey}">Transfer</button>
+                            <span class="meta-pill">${fmtTime(item[tsKey])}</span>
+                        </div>
+                        ${renderTransferHolder(item.code, bucket)}
+                    </div>
+                </div>`;
+        }).join('')
+        : `<div class="empty-msg">No ${tag.toLowerCase()} codes.</div>`;
+
+    document.getElementById('claimed-list').innerHTML  = makeRecords(claimed, 'CLAIMED', 'claimed', 'claimedAt');
+    document.getElementById('borrowed-list').innerHTML = makeRecords(borrowed, 'BORROWED', 'borrowed', 'borrowedAt');
+
+    document.getElementById('deleted-list').innerHTML = deleted.length
+        ? deleted.map(item => {
+            const tKey = `deleted:${item.code}`;
+            const isOpen = openTransferKey === tKey;
+            return `
+                <div class="voucher-card">
+                    <div class="card-top">
+                        <div class="code-banner record-banner">
+                            <span class="code-value">${item.code}</span>
+                        </div>
+                    </div>
+                    <div class="card-bottom">
+                        <div class="meta-group">
+                            <span class="status-badge">DELETED</span>
+                            <button class="transfer-btn ${isOpen ? 'open' : ''}" data-transfer-toggle="${tKey}">Transfer</button>
+                            <button class="pill-btn retrieve" data-retrieve="${item.code}">Retrieve</button>
+                            <span class="meta-pill">${fmtTime(item.deletedAt)}</span>
+                        </div>
+                        ${renderTransferHolder(item.code, 'deleted')}
+                    </div>
+                </div>`;
+        }).join('')
+        : '<div class="empty-msg">No deleted codes.</div>';
 }
 
-// Add codes
-document.getElementById('btn-add').addEventListener('click', () => {
-  const inp = document.getElementById('code-input');
-  const pieces = inp.value.split(/[\s,;|\n]+/).map(s => s.trim()).filter(Boolean);
-  if (!pieces.length) return;
-  const s = loadStore();
-  let added = 0, skipped = 0;
-  for (const p of pieces) {
-    const v = sanitizeCode(p);
-    if (!v || s.codes.some(c => c.code === v)) { skipped++; continue; }
-    s.codes.push({ code: v, claimed: false, borrowed: false, deleted: false,
-      addedAt: Date.now(), claimedAt: null, borrowedAt: null, deletedAt: null });
-    added++;
-  }
-  saveStore(s); inp.value = ''; renderAll();
-  showToast(skipped ? `ADDED ${added} • ${skipped} SKIPPED` : `ADDED ${added}`);
-});
+setInterval(rotateMasksInPlace, 3000);
 
-// Code card actions
-document.getElementById('code-list').addEventListener('click', e => {
-  const target = e.target.closest('[data-action]');
-  if (!target) return;
-  const action = target.dataset.action, code = target.dataset.code;
-  const s = loadStore();
-  const idx = s.codes.findIndex(c => c.code === code && isAvail(c));
-  if (idx === -1) return;
-  if (action === 'eye') { revealedMap[code] = !revealedMap[code]; renderAll(); return; }
-  const now = Date.now();
-  if (action === 'delete') {
-    s.codes[idx] = { ...s.codes[idx], deleted: true, claimed: false, borrowed: false, deletedAt: now };
-    showToast('MOVED TO DELETED');
-  } else if (action === 'borrow') {
-    s.codes[idx] = { ...s.codes[idx], borrowed: true, claimed: false, deleted: false, borrowedAt: now };
-    showToast('MOVED TO BORROWED');
-  } else if (action === 'buy') {
-    s.codes[idx] = { ...s.codes[idx], claimed: true, borrowed: false, deleted: false, claimedAt: now };
-    showToast('MOVED TO CLAIMED');
-  }
-  delete revealedMap[code]; saveStore(s); renderAll();
-});
-
-// Copy buttons inside history panels
+// Transfer Holder toggle & selection (Claimed, Borrowed, Deleted)
 document.addEventListener('click', e => {
-  const copyBtn = e.target.closest('[data-copy]');
-  if (copyBtn) copyText(copyBtn.dataset.copy);
+    const toggleBtn = e.target.closest('[data-transfer-toggle]');
+    if (toggleBtn) {
+        const key = toggleBtn.dataset.transferToggle;
+        openTransferKey = openTransferKey === key ? null : key;
+        renderAll();
+        return;
+    }
+
+    const optBtn = e.target.closest('[data-transfer-dest]');
+    if (optBtn) {
+        const dest = optBtn.dataset.transferDest;
+        const from = optBtn.dataset.transferFrom;
+        const code = optBtn.dataset.transferCode;
+        if (!dest || !code || dest === from) return;
+        applyStatusTransfer(code, dest);
+    }
 });
 
-// Panels
+// Retrieve PIN Popup logic
+const pinOverlay = document.getElementById('pin-overlay');
+const pinOutput  = document.getElementById('pin-output');
+
+function updatePinDisplay(isError = false) {
+    pinOutput.classList.toggle('error', isError);
+    pinOutput.textContent = pinBuffer.padEnd(3, '_');
+}
+
+function openRetrievePin(code) {
+    pendingRetrieveCode = code;
+    pinBuffer = '';
+    updatePinDisplay(false);
+    pinOverlay.hidden = false;
+}
+
+function closeRetrievePin() {
+    pinOverlay.hidden = true;
+    pendingRetrieveCode = null;
+    pinBuffer = '';
+}
+
+function retrieveDeletedCode(code) {
+    const s = loadStore();
+    const idx = s.codes.findIndex(c => c.code === code && c.deleted);
+    if (idx === -1) return;
+    s.codes[idx] = {
+        ...s.codes[idx],
+        deleted: false,
+        claimed: false,
+        borrowed: false,
+        deletedAt: null
+    };
+    saveStore(s);
+    renderAll();
+    showToast('Retrieved: ' + code);
+}
+
+document.getElementById('deleted-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-retrieve]');
+    if (!btn) return;
+    openRetrievePin(btn.dataset.retrieve);
+});
+
+document.getElementById('btn-close-pin').addEventListener('click', closeRetrievePin);
+pinOverlay.addEventListener('click', e => {
+    if (e.target === pinOverlay) closeRetrievePin();
+});
+
+document.getElementById('pin-grid').addEventListener('click', e => {
+    const key = e.target.closest('[data-digit]');
+    if (!key || !pendingRetrieveCode || pinBuffer.length >= 3) return;
+
+    pinBuffer += key.dataset.digit;
+    updatePinDisplay(false);
+
+    if (pinBuffer.length === 3) {
+        if (pinBuffer === RETRIEVE_PIN) {
+            const codeToRestore = pendingRetrieveCode;
+            setTimeout(() => {
+                closeRetrievePin();
+                retrieveDeletedCode(codeToRestore);
+            }, 120);
+        } else {
+            updatePinDisplay(true);
+            setTimeout(() => {
+                pinBuffer = '';
+                updatePinDisplay(false);
+            }, 320);
+        }
+    }
+});
+
+// Add Bulk Codes
+document.getElementById('btn-add').addEventListener('click', () => {
+    const inp = document.getElementById('code-input');
+    const pieces = inp.value.split(/[\s,;|\n]+/).map(s => s.trim()).filter(Boolean);
+    if (!pieces.length) return;
+    const s = loadStore();
+    let added = 0, skipped = 0;
+    for (const p of pieces) {
+        const v = sanitizeCode(p);
+        if (!v || s.codes.some(c => c.code === v)) {
+            skipped++;
+            continue;
+        }
+        s.codes.push({
+            code: v,
+            claimed: false,
+            borrowed: false,
+            deleted: false,
+            addedAt: Date.now(),
+            claimedAt: null,
+            borrowedAt: null,
+            deletedAt: null
+        });
+        added++;
+    }
+    saveStore(s);
+    inp.value = '';
+    renderAll();
+    showToast(skipped ? `Added ${added} • ${skipped} skipped` : `Added ${added}`);
+});
+
+// Main Code List Actions
+document.getElementById('code-list').addEventListener('click', e => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+    const code = target.dataset.code;
+
+    if (action === 'banner') {
+        if (revealedMap[code]) {
+            copyText(code);
+        } else {
+            toggleReveal(code);
+        }
+        return;
+    }
+
+    if (action === 'toggle') {
+        toggleReveal(code);
+        return;
+    }
+
+    const s = loadStore();
+    const idx = s.codes.findIndex(c => c.code === code && isAvail(c));
+    if (idx === -1) return;
+    const now = Date.now();
+
+    if (action === 'delete') {
+        s.codes[idx] = { ...s.codes[idx], deleted: true, claimed: false, borrowed: false, deletedAt: now };
+        showToast('Moved to Deleted');
+    } else if (action === 'borrow') {
+        s.codes[idx] = { ...s.codes[idx], borrowed: true, claimed: false, deleted: false, borrowedAt: now };
+        showToast('Moved to Borrowed');
+    } else if (action === 'buy') {
+        s.codes[idx] = { ...s.codes[idx], claimed: true, borrowed: false, deleted: false, claimedAt: now };
+        showToast('Moved to Claimed');
+    }
+
+    delete revealedMap[code];
+    delete activeMaskMap[code];
+    saveStore(s);
+    renderAll();
+});
+
+// Copy buttons in Claimed / Borrowed
+document.addEventListener('click', e => {
+    const copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) copyText(copyBtn.dataset.copy);
+});
+
+// Panel Open / Close
 const pClaimed  = document.getElementById('claimed-panel');
 const pBorrowed = document.getElementById('borrowed-panel');
 const pDeleted  = document.getElementById('deleted-panel');
 const allPanels = [pClaimed, pBorrowed, pDeleted];
 
-function openPanel(p)  { allPanels.forEach(x => { x.hidden = x !== p; }); renderAll(); }
-function closePanels() { allPanels.forEach(x => { x.hidden = true; }); renderAll(); }
+function openPanel(p) {
+    openTransferKey = null;
+    allPanels.forEach(x => { x.hidden = x !== p; });
+    renderAll();
+}
+
+function closePanels() {
+    openTransferKey = null;
+    closeRetrievePin();
+    allPanels.forEach(x => { x.hidden = true; });
+    renderAll();
+}
 
 document.getElementById('btn-open-claimed').addEventListener('click', () => openPanel(pClaimed));
 document.getElementById('btn-open-borrowed').addEventListener('click', () => openPanel(pBorrowed));
@@ -832,26 +1327,70 @@ document.getElementById('btn-close-claimed').addEventListener('click', closePane
 document.getElementById('btn-close-borrowed').addEventListener('click', closePanels);
 document.getElementById('btn-close-deleted').addEventListener('click', closePanels);
 
-// Swipe navigation
+// Touch Swipe Gestures
 let tx = null, ty = null;
 document.addEventListener('touchstart', e => {
-  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    if (!pinOverlay.hidden) return;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
 }, { passive: true });
+
 document.addEventListener('touchend', e => {
-  if (tx === null) return;
-  const dx = e.changedTouches[0].clientX - tx;
-  const dy = e.changedTouches[0].clientY - ty;
-  tx = null; ty = null;
-  if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-  const anyOpen = allPanels.some(p => !p.hidden);
-  if (!anyOpen) {
-    if (dx > 0) openPanel(pClaimed); else openPanel(pBorrowed);
-  } else {
-    if (!pClaimed.hidden  && dx < 0) closePanels();
-    else if (!pBorrowed.hidden && dx > 0) closePanels();
-    else if (!pDeleted.hidden) closePanels();
-  }
+    if (tx === null || !pinOverlay.hidden) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    ty = null;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const anyOpen = allPanels.some(p => !p.hidden);
+    if (!anyOpen) {
+        if (dx > 0) openPanel(pClaimed);
+        else openPanel(pBorrowed);
+    } else {
+        if (!pClaimed.hidden && dx < 0) closePanels();
+        else if (!pBorrowed.hidden && dx > 0) closePanels();
+        else if (!pDeleted.hidden) closePanels();
+    }
 }, { passive: true });
+
+// Export / Import JSON Backup
+document.getElementById('btn-export-backup').addEventListener('click', () => {
+    const s = loadStore();
+    const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `voucher-codes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup exported');
+});
+
+document.getElementById('btn-import-backup').addEventListener('click', () => {
+    document.getElementById('import-file-input').click();
+});
+
+document.getElementById('import-file-input').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.codes)) throw new Error('Invalid');
+            saveStore(parsed);
+            Object.keys(revealedMap).forEach(k => delete revealedMap[k]);
+            Object.keys(activeMaskMap).forEach(k => delete activeMaskMap[k]);
+            openTransferKey = null;
+            renderAll();
+            showToast('Backup restored');
+        } catch {
+            showToast('Invalid backup file');
+        }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+});
 
 renderAll();
 </script>
